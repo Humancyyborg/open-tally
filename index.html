@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F4ED">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Open Tally: simulation</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6F4ED;--ink:#161616;--m:#67645C;--g:#0E9F63;--gd:#0A7A4B;--gs:#DCF1E6;--ac:#E4574D;--am:#D9A21B;--tint:#ECE9DF;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+button,input,label{touch-action:manipulation}
+html,body{margin:0;height:100%}
+body{font:15px/1.45 'Figtree',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--am);outline-offset:-3px}
+.pitch{display:none}
+.phone{height:100dvh}
+.app{height:100%;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top,0px);overflow:hidden}
+.st{display:none}
+.sw{flex:1;position:relative;min-height:0;overflow:hidden}
+.screens{height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+section{display:none}section.on{display:block}
+.hd{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);position:sticky;top:0;z-index:3;background:var(--bg)}
+#s1 .hd{position:static}
+.hd h2{margin:0;font-size:26px;font-weight:500;letter-spacing:-.02em}
+.tag{font-size:12px;border:1px solid var(--ink);padding:3px 10px;border-radius:99px}
+.blk{border-bottom:1px solid var(--ink);padding:16px 18px}
+.lab{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:500;margin:0 0 8px}
+.note{color:var(--m);font-size:13.5px}
+.lead{font-size:21px;line-height:1.28;margin:0}
+/* capture */
+.vf{position:relative;background:var(--tint);padding:24px 26px;border-bottom:1px solid var(--ink)}
+.vf i{position:absolute;width:20px;height:20px;border:2px solid var(--ink)}
+.vf i:nth-of-type(1){left:10px;top:10px;border-right:0;border-bottom:0}
+.vf i:nth-of-type(2){right:10px;top:10px;border-left:0;border-bottom:0}
+.vf i:nth-of-type(3){left:10px;bottom:10px;border-right:0;border-top:0}
+.vf i:nth-of-type(4){right:10px;bottom:10px;border-left:0;border-top:0}
+.sheet{position:relative;background:#FFFDF6;border:1px solid var(--ink);padding:10px 12px 36px;transform:rotate(-1deg)}
+.sheet b.t{display:block;font:600 10px 'Figtree',sans-serif;border-bottom:2px solid var(--ink);padding-bottom:5px;margin-bottom:3px}
+.sr{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #C9C5B8;padding:2px 0;font-size:12.5px}
+.sr em{font:600 24px/1 'Caveat',cursive;font-style:normal;color:#1B3E8F}
+.scan{position:absolute;left:0;right:0;height:3px;background:var(--g);box-shadow:0 0 10px 2px var(--g);top:0;opacity:0}
+.vf.go .scan{opacity:1;animation:sc 1.2s linear infinite}
+@keyframes sc{from{top:0}to{top:100%}}
+.stamp{position:absolute;right:8px;bottom:6px;border:2px solid var(--gd);color:var(--gd);font:600 14px 'Figtree',sans-serif;padding:1px 8px;transform:rotate(-8deg);opacity:0;transition:opacity .3s}
+.stamp.show{opacity:1}
+.shutw{text-align:center;padding:16px 0 14px;border-bottom:1px solid var(--ink)}
+.shut{display:block;margin:0 auto 6px;width:74px;height:74px;border-radius:50%;border:3px solid var(--ink);padding:5px}
+.shut b{display:block;width:100%;height:100%;border-radius:50%;background:var(--g);transition:transform .15s}
+.shut:active b{transform:scale(.88)}.shut:disabled{opacity:.4}
+.capl{font-weight:500}
+.net{display:flex;justify-content:space-between;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:3px 11px;border:1px solid var(--ink);border-radius:99px;font-size:13px;font-weight:500}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.pill.p{background:#F8EBC6}.pill.v{background:var(--gs);color:var(--gd)}.pill.c{background:var(--ac);color:#fff;border-color:var(--ac)}
+.steps{list-style:none;margin:8px 0 0;padding:0}
+.steps li{display:flex;gap:12px;padding:8px 0;color:var(--m)}
+.steps li i{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--ink);display:grid;place-items:center;font-style:normal;font-size:13px;color:#fff}
+.steps li.run{color:var(--ink)}.steps li.run i{border-color:var(--am);border-width:3px}
+.steps li.done{color:var(--ink)}.steps li.done i{background:var(--g);border-color:var(--g)}
+.steps small{display:block;color:var(--m);font-size:13px}
+.btn{display:block;width:100%;padding:18px;background:var(--ink);color:#fff;font-weight:500;text-align:center;border-bottom:1px solid var(--ink)}
+.btn:disabled{opacity:.35}
+.led{font-size:13px;padding:9px 0;border-top:1px solid #CFCBBE;word-break:break-all}
+/* trust */
+.vd{padding:12px 18px 14px;border-bottom:1px solid var(--ink);transition:background .25s;position:sticky;top:0;z-index:2}
+.vd.v{background:var(--gd);color:#fff}.vd.c{background:#C7392F;color:#fff}.vd.p{background:#F8EBC6}
+.vd small{opacity:.85;font-size:12.5px}.vd h2{margin:1px 0 4px;font-size:26px;font-weight:500;line-height:1.1;letter-spacing:-.015em}.vd p{margin:0;font-size:13.5px;line-height:1.35}
+.sl label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:14px 0 2px;font-weight:500}
+.sl label b{font-size:22px;font-weight:500;color:var(--gd)}
+input[type=range]{width:100%;height:44px;margin:0;-webkit-appearance:none;appearance:none;background:transparent;accent-color:var(--g)}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:var(--ink);border-radius:3px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:var(--g);border:3px solid var(--bg);box-shadow:0 0 0 1.5px var(--ink)}
+input[type=range]::-moz-range-track{height:6px;background:var(--ink);border-radius:3px}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:30px;height:30px;border-radius:50%;background:var(--g);border:3px solid var(--bg);box-shadow:0 0 0 1.5px var(--ink)}
+.chk{display:flex;gap:12px;align-items:flex-start;margin:14px 0 0;padding-top:14px;border-top:1px solid var(--ink);font-weight:400}
+.chk input{width:26px;height:26px;flex:none;accent-color:var(--g)}
+.br{display:grid;grid-template-columns:54px 1fr 40px;align-items:center;gap:10px;margin:8px 0}
+.br b{text-align:right;font-weight:500;font-size:17px}
+.bar{height:14px;border:1px solid var(--ink)}.bar u{display:block;height:100%;transition:width .3s}
+.hb{background:var(--g)}.fb{background:var(--ac)}
+/* explorer */
+.cnt{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--ink)}
+.cnt div{padding:12px 6px;text-align:center;border-right:1px solid var(--ink)}.cnt div:last-child{border:0}
+.cnt b{display:block;font-size:26px;font-weight:500}.cnt span{display:block;font-size:11px;color:var(--m);line-height:1.2}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--ink);border-left:1px solid var(--ink);margin:12px 0}
+.cell{aspect-ratio:1;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);font-weight:500;font-size:13px;position:relative}
+.cell.v{background:var(--g);color:#fff}.cell.p{background:var(--am)}.cell.c{background:var(--ac);color:#fff}
+.cell.m::after{content:"";position:absolute;right:4px;top:4px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px var(--ink)}
+.cell[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--ink)}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--m)}
+.leg i{display:inline-block;width:11px;height:11px;border:1px solid var(--ink);margin-right:5px;vertical-align:-1px}
+.two{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ink);margin:10px 0}
+.two div{padding:10px}.two div:first-child{border-right:1px solid var(--ink)}
+.two b{font-weight:500;font-size:16px}
+.pn{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--ink);padding:14px 18px 18px;max-height:62%;overflow:auto;transform:translateY(105%);transition:transform .25s;z-index:4;box-shadow:0 -10px 24px rgba(22,22,22,.12)}
+.pn.open{transform:none}
+.pn .x{float:right;border:1px solid var(--ink);border-radius:99px;padding:10px 16px;font-size:13px;font-weight:500;margin:-4px 0 6px 10px}
+.pad{height:0;transition:height .25s}.pad.open{height:250px}
+nav{display:flex;border-top:1px solid var(--ink);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px 4px;min-height:60px;font-size:12.5px;border-right:1px solid var(--ink)}
+.tab:last-child{border:0}
+.tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.tab[aria-selected=true]{background:var(--g);color:#fff}
+@media (max-width:360px){.lead{font-size:19px}.hd h2{font-size:23px}.cnt b{font-size:22px}.br{grid-template-columns:46px 1fr 36px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.screens{scroll-behavior:auto}}
+@media (min-width:900px){
+ body{overflow:hidden}
+ main{height:100dvh;display:flex;justify-content:center;align-items:center;gap:72px;padding:24px}
+ .pitch{display:block;width:420px}
+ .pitch h1{font-size:52px;font-weight:500;line-height:1.02;letter-spacing:-.025em;margin:0 0 18px}
+ .pitch>p{font-size:18px;color:var(--m);margin:0 0 24px}
+ .pitch ul{list-style:none;padding:0;margin:0 0 20px;border-top:1px solid var(--ink)}
+ .pitch li{padding:12px 0;border-bottom:1px solid var(--ink);display:flex;gap:14px}.pitch li::before{content:"–"}
+ .phone{width:318px;height:min(650px,calc(100dvh - 48px));background:#111;border-radius:46px;padding:9px;box-shadow:0 30px 60px rgba(22,22,22,.25)}
+ .app{border-radius:37px;padding-top:0}
+ .st{display:flex;justify-content:space-between;align-items:center;height:34px;padding:0 22px;font-size:12px;font-weight:600;position:relative}
+ .st::after{content:"";position:absolute;left:50%;top:8px;width:86px;height:22px;margin-left:-43px;border-radius:99px;background:#111}
+}
+</style></head><body>
+<main>
+<aside class="pitch"><h1>Every polling unit, on the record.</h1>
+<p>Citizens photograph the result sheet at their polling unit. Open Tally keeps the evidence safe, even without signal, and shows which result the evidence supports.</p>
+<ul><li>Works with no signal. Photos are signed on the phone and sent when the network returns.</li><li>A flood of fake accounts cannot outvote a few verified observers.</li><li>When two results are credible, both stay public. Nothing is overwritten.</li></ul>
+<span class="note">Interactive simulation with sample data. Try the phone.</span></aside>
+<div class="phone"><div class="app">
+<div class="st"><span>9:41</span><span>5G</span></div>
+<div class="sw"><div class="screens">
+
+<section id="s0" class="on">
+<div class="hd"><h2>Capture</h2><span class="tag">Simulation</span></div>
+<div class="blk"><p class="lead">Photograph the result sheet. It is signed, sealed and queued, even with no signal.</p><p class="note" style="margin:10px 0 0">Citizens photograph the result sheet at their polling unit. Open Tally keeps the evidence safe, even offline, and shows which result the evidence supports.</p></div>
+<div class="vf" id="vf"><i></i><i></i><i></i><i></i>
+ <div class="sheet"><b class="t">POLLING UNIT RESULT SHEET (EC8A) · LA/08/04/012</b>
+ <div class="sr"><span>Party A</span><em>142</em></div><div class="sr"><span>Party B</span><em>118</em></div><div class="sr"><span>Party C</span><em>34</em></div>
+ <div class="stamp" id="stamp">Queued</div><div class="scan"></div></div></div>
+<div class="shutw"><button class="shut" id="cap" aria-label="Capture result sheet"><b></b></button><div class="capl" id="capl">Capture result sheet</div></div>
+<div class="blk"><div class="net"><span class="pill p" id="net">Offline: no signal</span><span class="note" id="qn">0 queued</span></div>
+<ul class="steps" id="steps"></ul></div>
+<button class="btn" id="sync" disabled>Signal returns: send queued packets</button>
+<div class="blk"><p class="lab">Public ledger</p><div id="led" class="note">Nothing sent yet. Captured packets appear here once the phone reconnects.</div></div>
+</section>
+
+<section id="s1">
+<div class="hd"><h2>Trust</h2><span class="tag">Simulation</span></div>
+<div class="vd v" id="hero"><small>Open Tally result for this unit</small><h2 id="st2">Verified</h2><p id="verd"></p></div>
+<div class="blk sl"><p class="lab">Can a bot flood win?</p><p class="note" style="margin:0 0 4px">Real observers are hardware-verified, standing inside the polling unit and vouched for by other citizens. Fake accounts are not. Move the sliders to attack this polling unit.</p>
+<label><span>Real observers at the unit</span><b id="nv">4</b></label><input type="range" id="hn" min="0" max="10" value="4" aria-label="Real observers">
+<label><span>Fake accounts uploading a forged result</span><b id="bv">12</b></label><input type="range" id="bn" min="0" max="200" value="12" aria-label="Fake accounts">
+<label class="chk"><input type="checkbox" id="inf"><span>Attacker also controls 3 real phones inside the unit, vouched by 0.5 trust</span></label></div>
+<div class="blk"><p class="lab">If we only counted uploads</p>
+<div class="br"><span>Real</span><div class="bar"><u class="hb" id="rh"></u></div><b id="rhn"></b></div>
+<div class="br"><span>Forged</span><div class="bar"><u class="fb" id="rf"></u></div><b id="rfn"></b></div>
+<p class="lab" style="margin-top:18px">When each upload is weighed by trust</p>
+<div class="br"><span>Real</span><div class="bar"><u class="hb" id="wh"></u></div><b id="whn"></b></div>
+<div class="br"><span>Forged</span><div class="bar"><u class="fb" id="wf"></u></div><b id="wfn"></b></div>
+<p class="note" style="margin:12px 0 0">A verified result needs at least 1.5 trust. If the forged result also reaches 1.0 and 35% of the leader, the unit is contested and both evidence bundles stay public. Nothing is overwritten.</p></div>
+</section>
+
+<section id="s2">
+<div class="hd"><h2>Explorer</h2><span class="tag">Sample data</span></div>
+<div class="cnt"><div><b id="cv">0</b><span>Verified</span></div><div><b id="cp">0</b><span>Pending</span></div><div><b id="cc">0</b><span>Contested</span></div><div><b id="cm">0</b><span>Differ from official portal</span></div></div>
+<div class="blk"><p class="lab">Lagos polling units</p><div class="note">Tap a unit to compare it with the official portal.</div><div class="grid" id="grid"></div>
+<div class="leg"><span><i style="background:var(--g)"></i>Verified</span><span><i style="background:var(--am)"></i>Pending</span><span><i style="background:var(--ac)"></i>Contested</span><span>White dot: differs from portal</span></div></div>
+<div class="blk" id="det"><span class="note">Select a polling unit to compare citizen evidence with the official portal upload.</span></div>
+<div class="pad" id="pad"></div>
+</section>
+
+</div>
+<div class="pn" id="pn" role="dialog" aria-label="Polling unit details"></div></div>
+<nav role="tablist">
+<button class="tab" role="tab" aria-selected="true" data-t="0"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Capture</button>
+<button class="tab" role="tab" aria-selected="false" data-t="1"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5L16 9.5"/></svg>Trust</button>
+<button class="tab" role="tab" aria-selected="false" data-t="2"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>Explorer</button>
+</nav></div></div></main>
+<script>
+var $=function(i){return document.getElementById(i)};
+document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){
+ document.querySelectorAll('.tab').forEach(function(x){x.setAttribute('aria-selected',x===b)});
+ for(var i=0;i<3;i++)$('s'+i).classList.toggle('on',i==b.dataset.t);closePn();document.querySelector('.screens').scrollTop=0}});
+var S=[['Phone signs the photo','Hardware key, so emulators and screen photos fail'],['Checks it is a real sheet','1.5 seconds of motion and focus data'],['Straightens and fingerprints','Same sheet from any angle gives the same fingerprint'],['Reads the numbers','Done on the phone, no internet needed'],['Removes identity data','Only a coarse location proof is kept'],['Saves to encrypted queue','Waits for signal']];
+var qn=0,busy=false,pend=[];
+function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+function draw(st){$('steps').innerHTML=S.map(function(s,i){var c=st>i?'done':st==i?'run':'';return '<li class="'+c+'"><i>'+(st>i?'✓':'')+'</i><div>'+s[0]+'<small>'+s[1]+'</small></div></li>'}).join('')}
+draw(-1);
+$('cap').onclick=function(){if(busy)return;busy=true;$('cap').disabled=true;$('stamp').classList.remove('show');$('vf').classList.add('go');var i=0;draw(0);buzz(15);setTimeout(function(){$('steps').scrollIntoView({behavior:'smooth',block:'center'})},60);
+ var t=setInterval(function(){i++;draw(i);if(i>=S.length){clearInterval(t);qn++;$('qn').textContent=qn+' queued';
+  var h='';for(var k=0;k<12;k++)h+='0123456789abcdef'[Math.floor(Math.random()*16)];pend.push(h);
+  $('vf').classList.remove('go');$('stamp').textContent='Queued';$('stamp').classList.add('show');$('sync').disabled=false;$('cap').disabled=false;$('capl').textContent='Capture another';buzz([20,40,20]);busy=false}},650)};
+$('sync').onclick=function(){if(!pend.length)return;$('net').className='pill v';$('net').textContent='Online';
+ var l=$('led');if(l.classList.contains('note'))l.innerHTML='';l.classList.remove('note');
+ pend.forEach(function(h){l.insertAdjacentHTML('afterbegin','<div class="led"><b>LA/08/04/012</b> · packet '+h+'<br><span class="note">Unverified citizen observation · signed · mirrored publicly</span></div>')});
+ pend=[];qn=0;$('qn').textContent='0 queued';$('stamp').textContent='Sent';$('sync').disabled=true;buzz(30);$('led').scrollIntoView({behavior:'smooth',block:'center'});
+ setTimeout(function(){$('net').className='pill p';$('net').textContent='Offline: no signal'},2500)};
+function calc(){var n=+$('hn').value,b=+$('bn').value,k=$('inf').checked?3:0;
+ $('nv').textContent=n;$('bv').textContent=b;
+ var hw=n*0.9,fw=b*0.0035+k*0.5,fc=b+k,hc=n,mx=Math.max(hc,fc,1),mw=Math.max(hw,fw,1.5);
+ $('rh').style.width=hc/mx*100+'%';$('rf').style.width=fc/mx*100+'%';$('rhn').textContent=hc;$('rfn').textContent=fc;
+ $('wh').style.width=hw/mw*100+'%';$('wf').style.width=fw/mw*100+'%';$('whn').textContent=hw.toFixed(1);$('wfn').textContent=fw.toFixed(1);
+ var cl=[];if(hc)cl.push(['real',hw]);if(fc)cl.push(['forged',fw]);cl.sort(function(a,b){return b[1]-a[1]});
+ var s='Pending',c='p',m='Not enough trusted evidence yet.';
+ if(cl.length==1&&cl[0][1]>=1.5){s='Verified';c='v';m='One result with enough trusted evidence.'}
+ else if(cl.length>1){var t=cl[0][1],r=cl[1][1];
+  if(r>=1.0&&r/Math.max(t,.01)>.35){s='Contested';c='c';m='Two results both have credible evidence. Both stay public for auditors.'}
+  else if(t>=1.5){s='Verified, fakes discounted';c='v';m=(fc>hc?'A plain count would have announced the forged result. ':'')+'Trust scoring backs the '+cl[0][0]+' sheet.'}}
+ $('hero').className='vd '+c;$('st2').textContent=s;$('verd').textContent=m}
+['hn','bn','inf'].forEach(function(i){$(i).oninput=calc;$(i).onchange=calc});calc();
+var seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+var U=[],cnt={v:0,p:0,c:0,m:0},W=['Ikeja','Surulere','Yaba','Lekki','Ajah','Badagry','Epe','Mushin','Oshodi','Apapa'],L={v:'Verified',p:'Pending',c:'Contested'};
+for(var i=0;i<60;i++){var r=rnd(),s=r<.66?'v':r<.84?'p':'c',mm=s=='c'?rnd()<.7:s=='v'?rnd()<.06:false,ob=s=='p'?1+Math.floor(rnd()*2):3+Math.floor(rnd()*8),a=80+Math.floor(rnd()*180),b=60+Math.floor(rnd()*160);
+ U.push({id:'LA/08/'+String(Math.floor(i/10)+1).padStart(2,'0')+'/'+String(i%10+1).padStart(3,'0'),w:W[i%10],s:s,m:mm,ob:ob,a:a,b:b,oa:mm?a-40-Math.floor(rnd()*40):a,ob2:mm?b+90+Math.floor(rnd()*120):b});
+ cnt[s]++;if(mm)cnt.m++}
+$('cv').textContent=cnt.v;$('cp').textContent=cnt.p;$('cc').textContent=cnt.c;$('cm').textContent=cnt.m;
+$('grid').innerHTML=U.map(function(u,i){return '<button class="cell '+u.s+(u.m?' m':'')+'" data-i="'+i+'" aria-pressed="false" aria-label="'+u.id+' '+L[u.s]+'">'+(i+1)+'</button>'}).join('');
+$('grid').onclick=function(e){var b=e.target.closest('.cell');if(!b)return;
+ document.querySelectorAll('.cell').forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+ var u=U[b.dataset.i],h='<button class="x" onclick="closePn()">Close</button><p class="lab">'+u.w+' · '+u.id+'</p><span class="pill '+(u.s=='v'?'v':u.s=='c'?'c':'p')+'">'+L[u.s]+'</span> <span class="note">'+u.ob+' observer'+(u.ob>1?'s':'')+' submitted evidence</span>';
+ h+='<div class="two"><div><div class="note">Citizen evidence</div><b>A '+u.a+' · B '+u.b+'</b></div><div><div class="note">Official portal</div><b>A '+u.oa+' · B '+u.ob2+'</b></div></div>';
+ h+=u.m?'<p style="margin:0">Numbers differ: flagged for journalists and observers to review.</p>':'<p class="note" style="margin:0">Matches the official portal.</p>';
+ if(u.s=='c')h+='<p class="note" style="margin:6px 0 0">Two competing sheets both have credible evidence. Both stay public.</p>';
+ $('pn').innerHTML=h;$('pn').classList.add('open');$('pad').classList.add('open');buzz(10)};
+function closePn(){$('pn').classList.remove('open');$('pad').classList.remove('open');document.querySelectorAll('.cell').forEach(function(x){x.setAttribute('aria-pressed','false')})}
+</script></body></html>
