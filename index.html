@@ -4,7 +4,8 @@
 <meta name="theme-color" content="#F6F4ED">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Open Tally: simulation</title>
+<title>Open Tally: verify polling unit results, even offline</title>
+<meta name="description" content="Open Tally is an offline-first app that lets citizens photograph polling unit result sheets and keeps the evidence verifiable. Try the Android beta.">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F6F4ED;--ink:#161616;--m:#67645C;--g:#0E9F63;--gd:#0A7A4B;--gs:#DCF1E6;--ac:#E4574D;--am:#D9A21B;--tint:#ECE9DF;color-scheme:light}
@@ -15,6 +16,9 @@ html,body{margin:0;height:100%}
 body{font:15px/1.45 'Figtree',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 button:focus-visible,input:focus-visible{outline:3px solid var(--am);outline-offset:-3px}
+.beta{display:block;background:var(--gd);color:#fff;padding:13px 18px;font-weight:500;text-decoration:none;border-bottom:1px solid var(--ink)}
+.cta{display:inline-block;background:var(--gd);color:#fff;padding:14px 22px;font-weight:500;text-decoration:none;margin:0 0 12px}
+.beta:focus-visible,.cta:focus-visible{outline:3px solid var(--am);outline-offset:-3px}
 .pitch{display:none}
 .phone{height:100dvh}
 .app{height:100%;display:flex;flex-direction:column;background:var(--bg);padding-top:env(safe-area-inset-top,0px);overflow:hidden}
@@ -124,13 +128,14 @@ nav{display:flex;border-top:1px solid var(--ink);padding-bottom:env(safe-area-in
 <aside class="pitch"><h1>Every polling unit, on the record.</h1>
 <p>Citizens photograph the result sheet at their polling unit. Open Tally keeps the evidence safe, even without signal, and shows which result the evidence supports.</p>
 <ul><li>Works with no signal. Photos are signed on the phone and sent when the network returns.</li><li>A flood of fake accounts cannot outvote a few verified observers.</li><li>When two results are credible, both stay public. Nothing is overwritten.</li></ul>
-<span class="note">Interactive simulation with sample data. Try the phone.</span></aside>
+<a class="cta" href="https://expo.dev/accounts/free-society/projects/open-tally/builds/c71b55c8-c868-4114-a7a1-e9f18ba5298b" target="_blank" rel="noopener">Try the Android beta</a><br><span class="note">The phone on the right is a web preview of the app. Polling unit results shown in the Explorer are sample data.</span></aside>
 <div class="phone"><div class="app">
 <div class="st"><span>9:41</span><span>5G</span></div>
 <div class="sw"><div class="screens">
 
 <section id="s0" class="on">
-<div class="hd"><h2>Capture</h2><span class="tag">Simulation</span></div>
+<div class="hd"><h2>Capture</h2><span class="tag">Preview</span></div>
+<a class="beta" href="https://expo.dev/accounts/free-society/projects/open-tally/builds/c71b55c8-c868-4114-a7a1-e9f18ba5298b" target="_blank" rel="noopener">Try the Android beta</a>
 <div class="blk"><p class="lead">Photograph the result sheet. It is signed, sealed and queued, even with no signal.</p><p class="note" style="margin:10px 0 0">Citizens photograph the result sheet at their polling unit. Open Tally keeps the evidence safe, even offline, and shows which result the evidence supports.</p></div>
 <div class="vf" id="vf"><i></i><i></i><i></i><i></i>
  <div class="sheet"><b class="t">POLLING UNIT RESULT SHEET (EC8A) · LA/08/04/012</b>
@@ -144,7 +149,7 @@ nav{display:flex;border-top:1px solid var(--ink);padding-bottom:env(safe-area-in
 </section>
 
 <section id="s1">
-<div class="hd"><h2>Trust</h2><span class="tag">Simulation</span></div>
+<div class="hd"><h2>Trust</h2><span class="tag">Preview</span></div>
 <div class="vd v" id="hero"><small>Open Tally result for this unit</small><h2 id="st2">Verified</h2><p id="verd"></p></div>
 <div class="blk sl"><p class="lab">Can a bot flood win?</p><p class="note" style="margin:0 0 4px">Real observers are hardware-verified, standing inside the polling unit and vouched for by other citizens. Fake accounts are not. Move the sliders to attack this polling unit.</p>
 <label><span>Real observers at the unit</span><b id="nv">4</b></label><input type="range" id="hn" min="0" max="10" value="4" aria-label="Real observers">
